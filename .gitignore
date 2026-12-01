@@ -1,0 +1,14 @@
+# 本地参考资料，不属于多 Skill 仓库
+学生手册/
+
+# macOS
+.DS_Store
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 本地环境与敏感配置，避免误提交
+.env
+.venv/
+

@@ -1,0 +1,4 @@
+interface:
+  display_name: "XMU BCI 164 服务器"
+  short_description: "用自然语言操作 164 服务器"
+
