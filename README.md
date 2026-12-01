@@ -6,7 +6,7 @@
 
 | Skill | 版本 | 说明 |
 |---|---|---|
-| `xmu-bci-server` | `0.1.0` | 通过 `xmu-bci` SSH 别名，用自然语言操作 XMU BCI 164 服务器：查看环境、传输文件、运行代码、创建 Python 环境、提交和监控 `bci-job` 训练作业。 |
+| `xmu-bci-server` | `0.1.1` | 通过 `xmu-bci` SSH 别名，用自然语言操作 XMU BCI 164 服务器：查看环境、传输文件、运行代码、创建 Python 环境、提交和监控 `bci-job` 训练作业。 |
 
 ## 安装方式
 

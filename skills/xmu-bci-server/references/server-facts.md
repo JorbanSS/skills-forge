@@ -43,8 +43,11 @@ env | grep "^SSH_$(echo $JUPYTERHUB_USER | tr a-z A-Z | tr - _)_SERVICE_PORT="
 ├── projects/              # 当前活跃项目
 ├── data/                  # 跨项目共用的原始数据，只读为主
 ├── archive/               # 已完成/旧项目
-└── scratch/               # 临时缓存，可随时删
+├── scratch/               # 临时缓存，可随时删
+└── shared/                # 管理员维护的公共数据集（只读）
 ```
+
+`shared/` 是 `/datasets` 内的子目录，对本用户只读：不要修改、移动、重命名或删除里面的任何内容。
 
 | 路径 | 可写 | 环境停止后 | 用途 |
 |---|---|---|---|
@@ -54,14 +57,14 @@ env | grep "^SSH_$(echo $JUPYTERHUB_USER | tr a-z A-Z | tr - _)_SERVICE_PORT="
 | `/datasets/scratch/` | 是 | 保留但可清理 | 临时缓存；不要放结果、检查点、唯一副本 |
 | `/datasets/README.md` | 是 | 保留 | 说明各目录用途和归档规则 |
 | `/home/jovyan` | 是 | 保留 | 代码、notebook、git 仓库、配置 |
-| `/datasets/shared` | 否 | — | 管理员提供的公共数据集，只读 |
+| `/datasets/shared` | 否 | — | `/datasets` 内的公共数据集，只读 |
 | `/models` | 否 | — | 公共预训练模型，只读 |
 | `/tmp`、`/var/tmp`、`/dev/shm` | 是 | 不保留 | 真正的临时文件 |
 | `/opt/conda` | 是 | 不保留 | 只用于装包；容器重建会还原 |
 
 `/datasets` 就是用户自己的目录本身，没有 `/datasets/<用户名>` 这一层。其他同学的数据不会挂进来。存储池约 164 TiB，没有单人配额；大文件请自觉。
 
-数据共享：`/datasets/shared` 由管理员维护，学生不能在里面创建共享目录；要共享就找管理员发布。一次性小文件可以用 `scp` 或 Git，不要把别人的公钥加进 `authorized_keys`。
+数据共享：`/datasets/shared` 位于 `/datasets` 内，由管理员维护并对学生只读；不要修改、移动或删除其中任何内容，也不能在里面创建目录。要共享就找管理员发布。一次性小文件可以用 `scp` 或 Git，不要把别人的公钥加进 `authorized_keys`。
 
 ## 运行时与工具
 

@@ -3,7 +3,7 @@ name: xmu-bci-server
 description: 在 XMU BCI 164 服务器（10.26.42.164）上通过 xmu-bci SSH 别名执行任务：查看环境、传输文件、运行代码、创建 Python 环境、提交和监控 bci-job 训练作业；也用于首次配置 xmu-bci 别名和公钥。用户说“xmu-bci”“164 服务器”“BCI 服务器”时使用。
 metadata:
   short-description: 用自然语言操作 XMU BCI 164 服务器
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # XMU BCI 164 服务器
@@ -56,7 +56,8 @@ metadata:
 ├── projects/              # 当前活跃项目，主要工作区
 ├── data/                  # 可选：跨项目共用的原始数据，只读为主
 ├── archive/               # 已完成/旧项目归档，必须有
-└── scratch/               # 临时缓存、可随时删的东西
+├── scratch/               # 临时缓存、可随时删的东西
+└── shared/                # 管理员维护的公共数据集，只读
 ```
 
 规则：
@@ -65,6 +66,7 @@ metadata:
 - `data/`：跨项目共用的原始数据，按只读对待；不要原地修改。派生数据放回项目目录。
 - `archive/`：已完成或停用的项目。归档目录建议命名为 `YYYY-MM-DD-<项目名>/`，归档前保留项目 README、依赖锁文件和关键结果。
 - `scratch/`：临时缓存，可随时清理。**不要把结果、检查点、唯一副本或长任务日志放这里。**
+- `shared/`：`/datasets` 内的公共数据集目录，管理员维护、对本用户只读。不要写入、移动、重命名或删除其中任何内容；需要派生数据就复制到 `projects/` 下。
 - `/datasets/README.md`：说明各目录用途和归档规则。首次整理目录或新增归档时更新它。
 - Python 环境默认放项目内 `env/`，不要新建顶层 `/datasets/envs`，也不要建在 `/opt/conda`。确需跨项目共享时放 `/datasets/projects/_shared/envs/`。
 
@@ -85,16 +87,16 @@ metadata:
 ## 硬性约束
 
 - **持久化：** `/datasets` 和 `/home/jovyan` 在环境重启后保留；`/tmp`、`/var/tmp`、`/dev/shm`、`/opt/conda` 不保留。代码、日志、检查点、结果都放 `/datasets`。
-- **只读：** `/models` 和 `/datasets/shared`。不要往那里写。
+- **只读：** `/models` 和 `/datasets/shared`；`shared` 就在 `/datasets` 里，不是独立路径。不要写入、移动、重命名或删除其中的内容。
 - **长任务：** 超过 30 分钟必须用 `bci-job`，不要用 `nohup`。环境闲置 1 小时会被回收，后台进程不算活动；作业跑在自己的容器里，不受这个回收影响。
-- **作业路径：** 作业脚本必须在 `/datasets` 下，作业工作目录是脚本所在目录；作业挂载 `/datasets`、`/datasets/shared`（只读）和 `/models`（只读）。
+- **作业路径：** 作业脚本必须在 `/datasets` 下，作业工作目录是脚本所在目录；作业挂载 `/datasets`（其中 `/datasets/shared` 只读）和 `/models`（只读）。
 - **作业 Python：** 默认用 `/opt/conda/bin/python3`；要用项目环境就传 `--python /datasets/projects/<项目>/env/bin/python`。
 - **GPU：** 平台上两张物理 RTX 4090 是共享的。不用 GPU 时及时停环境；不要假设显存独占。
 - **无 root：** `sudo`、`su`、`apt` 都不可用。装工具用 `pip --user`，或装进 `/datasets/projects/<项目>/env`。
 - **禁止端口转发：** 平台会拒绝。需要下载就在服务器上用 `curl`/`wget`。
 - **没有 rsync：** 用 `scp`、`sftp` 或 `tar`；`zip` 也没装，用 `tar`。
 - **网络：** 作业容器能访问公网，但访问不了校园内网其他机器和 `docker.io`；镜像用 `quay.io` 或 `ghcr.io`。
-- **危险操作：** `rm -rf`、覆盖远端文件、取消作业、改 SSH 配置前必须确认。永远不要删 `/datasets` 根目录、`/models`、`/datasets/shared`。
+- **危险操作：** `rm -rf`、覆盖远端文件、取消作业、改 SSH 配置前必须确认。永远不要删 `/datasets` 根目录、`/models`、`/datasets/shared`；`shared` 只读，不要改里面的任何内容。
 - **密钥：** 不要打印、复制或传输私钥；只有 `.pub` 公钥可以给别人看。不要把别人的公钥写进 `authorized_keys`。
 
 ## 汇报
